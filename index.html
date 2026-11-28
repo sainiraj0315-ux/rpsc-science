@@ -62,6 +62,7 @@ audio{width:100%}
 .bx>div:nth-child(2){animation-delay:.06s}.bx>div:nth-child(3){animation-delay:.12s}.bx>div:nth-child(4){animation-delay:.18s}
 @keyframes up{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .s_b{background:linear-gradient(135deg,#5ec9a5,#2fa98a)}.s_p{background:linear-gradient(135deg,#6aa9f4,#4a86e8)}.s_c{background:linear-gradient(135deg,#a78bfa,#8472e8)}.s_o{background:linear-gradient(135deg,#f6b26b,#f08f6e)}
+.ax{font-size:11px;font-weight:700;color:#fff;background:#f08f6e;padding:2px 8px;border-radius:20px;margin-left:6px;vertical-align:middle;white-space:nowrap}
 </style></head><body>
 <header><div class="lh"><img id="lg" class="hide" alt=""><h1 id="nm">RPSC Science</h1></div><div><button onclick="showQR()">QR</button><button id="lo" onclick="lg()">🔑 Teacher</button></div></header>
 <main>
@@ -143,7 +144,7 @@ const OK=()=>{try{return JSON.parse(localStorage.getItem("ok")||"[]")}catch(e){r
 async function load(){try{D=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
  if(!D.u||!D.u.length)D.u=seed();D.stu=D.stu||[];D.t=D.t||'';
  const dr=localStorage.getItem('draft');if(dr&&localStorage.getItem('me')=='teacher')try{D=JSON.parse(dr)}catch(e){}
- S=D.s;U=D.u;LAST=JSON.stringify(D);brand();if(localStorage.getItem('me')=='teacher')enter('teacher');else{if(!D.t)$('err').textContent='पहली बार: नया Teacher password डालें';render()}}
+ S=D.s;U=D.u;if(!D.ax){if(!U.some(u=>/food production/i.test(u.n)))U.push({id:'aees_food',n:'Improvement in Food Production (Breeding, Fertilizers, Organic farming)',g:'b',lock:false,ch:[]});D.ax=1}if(!D.ax2){[['Earth, Space & Weather (Celestial objects, Eclipses, Earth system, Winds, Storms)','aees_earth'],['Contributions of Indian Scientists','aees_sci']].forEach(x=>{if(!U.some(u=>u.n===x[0]))U.push({id:x[1],n:x[0],g:'o',lock:false,ch:[]})});D.ax2=1}LAST=JSON.stringify(D);brand();if(localStorage.getItem('me')=='teacher')enter('teacher');else{if(!D.t)$('err').textContent='पहली बार: नया Teacher password डालें';render()}}
 function brand(){document.title=S.name;$('nm').textContent=S.name;$('lg').src=S.logo||'';$('lg').classList.toggle('hide',!S.logo);
  let l=document.querySelector('link[rel=icon]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'icon'}));if(S.logo)l.href=S.logo;
  const p=(S.phone||'').replace(/\D/g,''),w=p.length==10?'91'+p:p;
@@ -162,7 +163,7 @@ function render(){const q=$('q').value.toLowerCase();let h='';
  $('q').classList.remove('hide');$('nu').classList.toggle('hide',!admin);
  h+=`<button class="s" onclick="tab('')">← वापस</button>`+(admin?`<button class="s" onclick="undo()">↩ Undo</button>`:'');
  U.filter(u=>u.g==G&&(!q||(u.n+u.ch.map(c=>c.t).join()).toLowerCase().includes(q))).forEach(u=>{
-  h+=`<details ${OP.has(u.id)?'open':''} ontoggle="tg('${u.id}',this)"><summary>${u.lock?'🔒 ':''}${u.n}</summary>`;
+  h+=`<details ${OP.has(u.id)?'open':''} ontoggle="tg('${u.id}',this)"><summary>${u.lock?'🔒 ':''}${u.n}${AX(u)}</summary>${AXL(u)}`;
   if(!can(u)){h+=`<div class="ch">🔒 Paid content. ${S.price||''}${S.qr?`<br><img src="${S.qr}" style="width:100%;max-width:260px;border-radius:8px;background:#fff;margin-top:6px">`:''}<div class="m">QR स्कैन करके Pay करें, फिर Teacher से unlock code लेकर यहाँ डालें।</div><input id="k_${u.id}" placeholder="Unlock code"><button onclick="uc('${u.id}')">🔓 Unlock</button></div>`}
   else [...u.ch].sort((a,b)=>(parseInt(a.t)||99)-(parseInt(b.t)||99)).forEach(c=>{h+=`<details class="chd" ${OP.has('c'+c.id)?'open':''} ontoggle="tg('c${c.id}',this)"><summary>${c.t}</summary><div class="m">${AL(c.a)}</div>`;
    if(admin)h+=`<div class="m" style="margin-top:8px">➕ Audio चुनें (एक साथ 10 तक)</div><input type="file" accept="audio/*" multiple onchange="const f=[...this.files];this.value='';upa('${u.id}','${c.id}',f)"><div class="m" id="st_${c.id}"></div><textarea placeholder="Audio के नाम (हर लाइन में एक)। किसी को हटाने के लिए उसकी लाइन मिटाएँ" onchange="sa('${u.id}','${c.id}',this.value)">${X(c.a)}</textarea><button class="s" onclick="ec('${u.id}','${c.id}')">✏️</button><button class="s" onclick="dc('${u.id}','${c.id}')">🗑</button>`;h+='</details>'});
@@ -189,6 +190,14 @@ function showQR(){$('qr').innerHTML='';new QRCode($('qr'),{text:location.href.sp
 const X=s=>String(s||'').replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]));
 const AN=v=>String(v||'').split(/[\n,]+/).map(x=>x.trim()).filter(Boolean).slice(0,10).map(x=>{const j=x.indexOf('|'),p=(j<0?x:x.slice(0,j)).trim(),n=j<0?'':x.slice(j+1).trim();return (/^(https?:|audio\/)/.test(p)?p:'audio/'+p)+(n?'|'+n:'')});
 function AL(v){const a=AN(v);return a.length?a.map(x=>{const j=x.indexOf('|'),p=j<0?x:x.slice(0,j),n=j<0?(p.split('/').pop()||''):x.slice(j+1);return `<div style="margin-top:8px"><b>🎧 ${X(n)}</b><audio controls preload="none" src="${p}"></audio><a href="${p}" download="${X(n)}">⬇ Download</a></div>`}).join(''):'Audio अभी नहीं है'}
+function aees(u){const n=u.n,r=[];let T=[];
+ if(u.g==='b')T=[[/cell|molecul|enzyme|biomolecule/i,'Cell, Biomolecules, Enzymes'],[/morpholog|anatomy|tissue/i,'Tissues (plant & animal)'],[/photosynth|respirat|water rel|transport|nutrition|physiolog/i,'Life processes'],[/human anatomy|human physiology|co-?ordination|growth/i,'Control & co-ordination'],[/reproduc|developmental/i,'Reproduction in plants & animals'],[/taxonom|microbio|virus|cryptogam/i,'Diversity in living world'],[/genetic|evolution/i,'Heredity, variation & Evolution'],[/ecolog|environment/i,'Ecology'],[/biotech/i,'Biotechnology'],[/food production/i,'Improvement in food production'],[/health/i,'Health & hygiene, diseases']];
+ if(u.g==='c')T=[[/atomic structure/i,'Structure of Atom'],[/bonding/i,'Bonds (ionic, covalent)'],[/periodic/i,'Periodicity of elements'],[/equilibrium|acid/i,'Acids, Bases and salts'],[/redox/i,'Chemical reactions and equations'],[/organic|hydrocarbon/i,'Carbon and its compounds'],[/states of matter|solutions|surface chem/i,'Nature of matter'],[/metals/i,'Metals and non-metals'],[/everyday|polymer/i,'Chemistry in everyday life'],[/bio-?molecul/i,'Biomolecules (Biology)']];
+ if(u.g==='p')T=[[/physical world|measurement/i,'Measurement of length, time, motion'],[/kinematic|vectors/i,'Speed, velocity, acceleration'],[/laws of motion|friction/i,'Forces and their types'],[/gravitation/i,'Gravitation'],[/properties of matter|fluid/i,'Pressure'],[/electricity|magnetism/i,'Electricity and Magnets'],[/ray optics/i,'Light: lenses, mirrors, eye'],[/thermal/i,'Heat and temperature']];
+ if(u.g==='o')T=[[/earth|space|weather/i,'Earth, space, weather'],[/indian scientist/i,'Indian scientists']];
+ T.forEach(([re,l])=>{if(re.test(n))r.push(l)});return r}
+const AX=u=>aees(u).length?' <span class="ax">AEES</span>':'';
+const AXL=u=>aees(u).length?`<div class="m" style="margin:6px 0">AEES TGT: ${aees(u).join(' · ')}</div>`:'';
 const GH=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
 function ghs(){const o=GH();o.u=$('ghu').value.trim();o.r=$('ghr').value.trim();if($('ght').value.trim())o.t=$('ght').value.trim();localStorage.setItem('gh',JSON.stringify(o));$('ght').value='';alert('GitHub जुड़ गया ✅')}
 const b64=x=>btoa(unescape(encodeURIComponent(x)));
