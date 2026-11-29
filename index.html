@@ -148,7 +148,7 @@ const OK=()=>{try{return JSON.parse(localStorage.getItem("ok")||"[]")}catch(e){r
 async function load(){try{D=await(await fetch('data.json?'+Date.now())).json()}catch(e){}
  if(!D.u||!D.u.length)D.u=seed();D.stu=D.stu||[];D.t=D.t||'';
  const dr=localStorage.getItem('draft');if(dr&&localStorage.getItem('me')=='teacher')try{D=JSON.parse(dr)}catch(e){}
- S=D.s;U=D.u;if(!D.ax){if(!U.some(u=>/food production/i.test(u.n)))U.push({id:'aees_food',n:'Improvement in Food Production (Breeding, Fertilizers, Organic farming)',g:'b',lock:false,ch:[]});D.ax=1}if(!D.ax2){[['Earth, Space & Weather (Celestial objects, Eclipses, Earth system, Winds, Storms)','aees_earth'],['Contributions of Indian Scientists','aees_sci']].forEach(x=>{if(!U.some(u=>u.n===x[0]))U.push({id:x[1],n:x[0],g:'o',lock:false,ch:[]})});D.ax2=1}if(!D.ax3){axmig();D.ax3=1}if(!D.fg1){fgmig();D.fg1=1}LAST=JSON.stringify(D);brand();if(localStorage.getItem('me')=='teacher')enter('teacher');else{if(!D.t)$('err').textContent='पहली बार: नया Teacher password डालें';render()}}
+ S=D.s;U=D.u;if(!D.ax){if(!U.some(u=>/food production/i.test(u.n)))U.push({id:'aees_food',n:'Improvement in Food Production (Breeding, Fertilizers, Organic farming)',g:'b',lock:false,ch:[]});D.ax=1}if(!D.ax2){[['Earth, Space & Weather (Celestial objects, Eclipses, Earth system, Winds, Storms)','aees_earth'],['Contributions of Indian Scientists','aees_sci']].forEach(x=>{if(!U.some(u=>u.n===x[0]))U.push({id:x[1],n:x[0],g:'o',lock:false,ch:[]})});D.ax2=1}if(!D.ax3){axmig();D.ax3=1}if(!D.fg1){fgmig();D.fg1=1}if(!D.nc1){ncmig();D.nc1=1}if(!D.nc2){ncmig2();D.nc2=1}if(!D.nc3){ncfix();D.nc3=1}LAST=JSON.stringify(D);brand();if(localStorage.getItem('me')=='teacher')enter('teacher');else{if(!D.t)$('err').textContent='पहली बार: नया Teacher password डालें';render()}}
 function brand(){document.title=S.name;$('nm').textContent=S.name;$('lg').src=S.logo||'';$('lg').classList.toggle('hide',!S.logo);
  let l=document.querySelector('link[rel=icon]')||document.head.appendChild(Object.assign(document.createElement('link'),{rel:'icon'}));if(S.logo)l.href=S.logo;
  const p=(S.phone||'').replace(/\D/g,''),w=p.length==10?'91'+p:p;
@@ -234,6 +234,110 @@ const FGU=[
 ];
 function fgmig(){FGU.forEach(x=>{const u=U.find(k=>k.id===x.id),ch=x.ch.map((t,j)=>({id:x.id+'_'+j,t,a:''}));
  if(!u)U.push({id:x.id,n:x.n,g:'f',lock:false,ref:x.ref,src:x.src,ch})})}
+const NC=[
+[/^cell/i,['9 Cell: The Building Block of Life','8 The Invisible Living World: Beyond Our Naked Eye']],
+[/taxonom/i,['6 Diversity in the Living World','6 Living Creatures: Exploring their Characteristics','9 Patterns in Life: Diversity and Classification']],
+[/microbio/i,['8 The Invisible Living World: Beyond Our Naked Eye']],
+[/^genetic|evolution/i,['10 Heredity']],
+[/ecolog|environment/i,["6 Nature's Treasures",'8 How Nature Works in Harmony','9 Earth as a System: Energy, Matter, and Life','10 Our Environment']],
+[/plant morpholog|plant anatomy|tissue/i,['9 Tissues in Action']],
+[/water relation|photosynth|respiration|plant nutrition/i,['7 Life Processes in Plants','10 Life Processes']],
+[/plant growth/i,['10 Control and Coordination']],
+[/human anatomy|human physiology/i,['7 Life Processes in Animals','10 Life Processes','10 Control and Coordination']],
+[/human health/i,['8 Health: The Ultimate Treasure']],
+[/reproduction in plants/i,['9 Reproduction: How Life Continues','10 How do Organisms Reproduce?']],
+[/developmental/i,['7 Adolescence: A Stage of Growth and Change','9 Reproduction: How Life Continues','10 How do Organisms Reproduce?']],
+[/^atomic structure/i,['9 Journey Inside the Atom','9 Atomic Foundations of Matter']],
+[/chemical bonding/i,['9 Atomic Foundations of Matter']],
+[/equilibrium|acid/i,['7 Exploring Substances: Acidic, Basic, and Neutral','10 Acids, Bases and Salts']],
+[/redox/i,['7 Changes Around Us: Physical and Chemical','10 Chemical Reactions and Equations']],
+[/organic|hydrocarbon/i,['10 Carbon and its Compounds']],
+[/states of matter/i,['6 A Journey through States of Water','8 Particulate Nature of Matter','8 Nature of Matter: Elements, Compounds, and Mixtures']],
+[/^solutions/i,['6 Methods of Separation in Everyday Life','8 The Amazing World of Solutes, Solvents, and Solutions','9 Exploring Mixtures and their Separation']],
+[/metals/i,['7 The World of Metals and Non-metals','10 Metals and Non-metals']],
+[/surface chem/i,['9 Exploring Mixtures and their Separation']],
+[/bio-?molecul/i,['6 Mindful Eating']],
+[/physical world|measurement/i,['6 Measurement of Length and Motion','7 Measurement of Time and Motion']],
+[/vectors|kinematic/i,['6 Measurement of Length and Motion','7 Measurement of Time and Motion','9 Describing Motion Around Us']],
+[/laws of motion|friction/i,['8 Exploring Forces','9 How Forces Affect Motion']],
+[/work.*energy/i,['9 Work, Energy, and Simple Machines']],
+[/gravitation/i,['8 Exploring Forces']],
+[/properties of matter|fluid/i,['8 Pressure, Winds, Storms, and Cyclones']],
+[/electricity|magnetism/i,['6 Exploring Magnets','7 Electricity: Circuits and their Components','8 Electricity: Magnetic and Heating Effects','10 Electricity','10 Magnetic Effects of Electric Current']],
+[/optics/i,['7 Light: Shadows and Reflections','8 Light: Mirrors and Lenses','10 Light – Reflection and Refraction','10 The Human Eye and the Colourful World']],
+[/thermal/i,['6 Temperature and its Measurement','7 Heat Transfer in Nature']],
+[/earth|space|celestial/i,['6 Beyond Earth','7 Earth, Moon, and the Sun','8 Keeping Time with the Skies','8 Our Home: Earth, a Unique Life Sustaining Planet','9 Earth as a System: Energy, Matter, and Life']]
+];
+const clsn=t=>{const m=String(t).match(/^\s*(\d+)/);return m?+m[1]:0};
+function ncmig(){const nk=t=>String(t).replace(/^\s*\d+\s*/,'').toLowerCase().replace(/[^a-z0-9]/g,'');
+ U.forEach(u=>{if(!u.ch)u.ch=[];NC.forEach(([re,L])=>{if(!rm(re,u))return;
+  L.forEach((t,i)=>{const k=nk(t);if(u.ch.some(c=>{const e=nk(c.t);return clsn(c.t)===clsn(t)&&(e===k||(e.length>8&&k.length>8&&(e.includes(k)||k.includes(e))))}))return;
+   u.ch.push({id:u.id+'_n'+nk(t).slice(0,18),t,a:''})})})})}
+const OLDB={6:['Food: Where Does It Come From?','Components of Food','Fibre to Fabric','Sorting Materials into Groups','Separation of Substances','Changes Around Us','Getting to Know Plants','Body Movements','The Living Organisms and Their Surroundings','Motion and Measurement of Distances','Light, Shadows and Reflections','Electricity and Circuits','Fun with Magnets','Water','Air Around Us','Garbage In, Garbage Out'],
+7:['Nutrition in Plants','Nutrition in Animals','Fibre to Fabric','Heat','Acids, Bases and Salts','Physical and Chemical Changes','Weather, Climate and Adaptations of Animals to Climate','Winds, Storms and Cyclones','Soil','Respiration in Organisms','Transportation in Animals and Plants','Reproduction in Plants','Motion and Time','Electric Current and its Effects','Light','Water: A Precious Resource','Forests: Our Lifeline','Wastewater Story'],
+8:['Crop Production and Management','Microorganisms: Friend and Foe','Synthetic Fibres and Plastics','Materials: Metals and Non-Metals','Coal and Petroleum','Combustion and Flame','Conservation of Plants and Animals','Cell — Structure and Functions','Reproduction in Animals','Reaching the Age of Adolescence','Force and Pressure','Friction','Sound','Chemical Effects of Electric Current','Some Natural Phenomena','Light','Stars and the Solar System','Pollution of Air and Water'],
+9:['Matter in Our Surroundings','Is Matter Around Us Pure?','Atoms and Molecules','Structure of the Atom','The Fundamental Unit of Life','Tissues','Diversity in Living Organisms','Motion','Force and Laws of Motion','Gravitation','Work and Energy','Sound','Why Do We Fall Ill','Natural Resources','Improvement in Food Resources'],
+10:['Periodic Classification of Elements','Heredity and Evolution','Sources of Energy','Management of Natural Resources']};
+const NEWB={6:['The Wonderful World of Science','Diversity in the Living World','Mindful Eating','Exploring Magnets','Measurement of Length and Motion','Materials Around Us','Temperature and its Measurement','A Journey through States of Water','Methods of Separation in Everyday Life','Living Creatures: Exploring their Characteristics',"Nature's Treasures",'Beyond Earth'],
+7:['The Ever-Evolving World of Science','Exploring Substances: Acidic, Basic, and Neutral','Electricity: Circuits and their Components','The World of Metals and Non-metals','Changes Around Us: Physical and Chemical','Adolescence: A Stage of Growth and Change','Heat Transfer in Nature','Measurement of Time and Motion','Life Processes in Animals','Life Processes in Plants','Light: Shadows and Reflections','Earth, Moon, and the Sun'],
+8:['Exploring the Investigative World of Science','The Invisible Living World: Beyond Our Naked Eye','Health: The Ultimate Treasure','Electricity: Magnetic and Heating Effects','Exploring Forces','Pressure, Winds, Storms, and Cyclones','Particulate Nature of Matter','Nature of Matter: Elements, Compounds, and Mixtures','The Amazing World of Solutes, Solvents, and Solutions','Light: Mirrors and Lenses','Keeping Time with the Skies','How Nature Works in Harmony','Our Home: Earth, a Unique Life Sustaining Planet'],
+9:['Exploration: Entering the World of Secondary Science','Cell: The Building Block of Life','Tissues in Action','Describing Motion Around Us','Exploring Mixtures and their Separation','How Forces Affect Motion','Work, Energy, and Simple Machines','Journey Inside the Atom','Atomic Foundations of Matter','Sound Waves: Characteristics and Applications','Reproduction: How Life Continues','Patterns in Life: Diversity and Classification','Earth as a System: Energy, Matter, and Life'],
+10:['Chemical Reactions and Equations','Acids, Bases and Salts','Metals and Non-metals','Carbon and its Compounds','Life Processes','Control and Coordination','How do Organisms Reproduce?','Heredity','Light – Reflection and Refraction','The Human Eye and the Colourful World','Electricity','Magnetic Effects of Electric Current','Our Environment']};
+const NO=[
+[/^cell/i,['8 Cell — Structure and Functions','9 The Fundamental Unit of Life']],
+[/taxonom/i,['9 Diversity in Living Organisms']],
+[/microbio/i,['8 Microorganisms: Friend and Foe']],
+[/^genetic|evolution/i,['10 Heredity and Evolution']],
+[/ecolog|environment/i,['6 The Living Organisms and Their Surroundings','6 Garbage In, Garbage Out','7 Forests: Our Lifeline','7 Water: A Precious Resource','8 Conservation of Plants and Animals','8 Pollution of Air and Water','9 Natural Resources','10 Management of Natural Resources']],
+[/plant morpholog|plant anatomy|tissue/i,['6 Getting to Know Plants','9 Tissues']],
+[/water relation|photosynth|respiration|plant nutrition/i,['7 Nutrition in Plants','7 Respiration in Organisms','7 Transportation in Animals and Plants']],
+[/human anatomy|human physiology/i,['6 Body Movements','7 Nutrition in Animals','7 Respiration in Organisms','7 Transportation in Animals and Plants']],
+[/human health/i,['9 Why Do We Fall Ill']],
+[/reproduction in plants/i,['7 Reproduction in Plants']],
+[/developmental/i,['8 Reproduction in Animals','8 Reaching the Age of Adolescence']],
+[/^atomic structure/i,['9 Atoms and Molecules','9 Structure of the Atom']],
+[/chemical bonding/i,['9 Atoms and Molecules']],
+[/periodic/i,['10 Periodic Classification of Elements']],
+[/equilibrium|acid|everyday salts/i,['7 Acids, Bases and Salts']],
+[/redox/i,['6 Changes Around Us','7 Physical and Chemical Changes','8 Combustion and Flame']],
+[/organic|hydrocarbon/i,['8 Coal and Petroleum']],
+[/polymer/i,['6 Fibre to Fabric','7 Fibre to Fabric','8 Synthetic Fibres and Plastics']],
+[/states of matter/i,['6 Water','9 Matter in Our Surroundings']],
+[/^solutions/i,['6 Separation of Substances','9 Is Matter Around Us Pure?']],
+[/metals|corrosion/i,['8 Materials: Metals and Non-Metals']],
+[/surface chem/i,['9 Is Matter Around Us Pure?']],
+[/bio-?molecul/i,['6 Components of Food','7 Nutrition in Animals']],
+[/physical world|measurement/i,['6 Motion and Measurement of Distances','7 Motion and Time']],
+[/vectors|kinematic/i,['6 Motion and Measurement of Distances','7 Motion and Time','9 Motion']],
+[/laws of motion|friction/i,['8 Force and Pressure','8 Friction','9 Force and Laws of Motion']],
+[/work.*energy/i,['9 Work and Energy','10 Sources of Energy']],
+[/gravitation/i,['8 Force and Pressure','9 Gravitation']],
+[/properties of matter|fluid/i,['8 Force and Pressure']],
+[/electricity|magnetism/i,['6 Fun with Magnets','6 Electricity and Circuits','7 Electric Current and its Effects','8 Chemical Effects of Electric Current']],
+[/optics/i,['6 Light, Shadows and Reflections','7 Light','8 Light']],
+[/thermal/i,['7 Heat']],
+[/earth|space|celestial/i,['6 Air Around Us','7 Soil','7 Weather, Climate and Adaptations of Animals to Climate','7 Winds, Storms and Cyclones','8 Some Natural Phenomena','8 Stars and the Solar System']],
+[/food production/i,['8 Crop Production and Management','9 Improvement in Food Resources']]
+];
+function ncmig2(){const nk=t=>String(t).replace(/^\s*\d+\s*(\(old\)\s*)?/i,'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,'');
+ const OB={},NB={};[6,7,8,9,10].forEach(c=>{OB[c]=OLDB[c].map(nk);NB[c]=NEWB[c].map(nk)});
+ const same=(a,b)=>a===b||(a.length>8&&b.length>8&&(a.includes(b)||b.includes(a)));
+ U.forEach(u=>{if(!u.ch)u.ch=[];
+  u.ch.forEach(c=>{const m=String(c.t).match(/^\s*(\d+)\s+(.*)$/);if(!m||/\(old\)/i.test(c.t))return;const k=+m[1];if(!OB[k])return;const n=nk(c.t);
+   if(NB[k].includes(n))return;if(OB[k].some(o=>same(n,o)))c.t=k+' (Old) '+m[2]});
+  NO.forEach(([re,L])=>{if(!rm(re,u))return;
+   L.forEach(t=>{const m=t.match(/^(\d+)\s+(.*)$/),k=nk(t);
+    if(u.ch.some(c=>clsn(c.t)===+m[1]&&same(nk(c.t),k)))return;
+    if(NB[+m[1]]&&NB[+m[1]].includes(k))return;
+    u.ch.push({id:u.id+'_o'+k.slice(0,18),t:m[1]+' (Old) '+m[2],a:''})})})})}
+const RS={'^cell':'b','taxonom':'b','microbio':'b','^genetic|evolution':'b','ecolog|environment':'b','plant morpholog|plant anatomy|tissue':'b','water relation|photosynth|respiration|plant nutrition':'b','plant growth':'b','human anatomy|human physiology':'b','human health':'b','reproduction in plants':'b','developmental':'b','food production':'ba',
+'^atomic structure':'c','chemical bonding':'c','periodic':'c','equilibrium|acid':'c','equilibrium|acid|everyday salts':'ca','redox':'c','organic|hydrocarbon':'c','polymer':'c','states of matter':'c','^solutions':'c','metals':'c','metals|corrosion':'ca','surface chem':'c','bio-?molecul':'c',
+'physical world|measurement':'p','vectors|kinematic':'p','laws of motion|friction':'p','work.*energy':'p','gravitation':'p','properties of matter|fluid':'p','electricity|magnetism':'p','optics':'p','thermal':'p','earth|space|celestial':'oa'};
+const rm=(re,u)=>re.test(String(u.n).split('(')[0])&&(RS[re.source]||'bcpoaf').includes(u.g);
+const NK=t=>String(t).replace(/^\s*\d+\s*(\(old\)\s*)?/i,'').toLowerCase().replace(/[^a-z0-9\u0900-\u097f]/g,'');
+function ncfix(){U.forEach(u=>{if(!u.ch)return;u.ch=u.ch.filter(c=>{const id=String(c.id),isN=id.startsWith(u.id+'_n'),isO=id.startsWith(u.id+'_o');
+  if(!isN&&!isO)return true;if(c.a)return true;const k=NK(c.t),cl=clsn(c.t);
+  return(isN?NC:NO).some(([re,L])=>rm(re,u)&&L.some(t=>clsn(t)===cl&&NK(t)===k))})})}
 const SR=u=>(u.ref||u.src)?`<div class="m" style="margin:6px 0">${u.ref?'📌 AEES: '+X(u.ref)+'<br>':''}${u.src?'📚 सोर्स: '+X(u.src):''}</div>`:'';
 const GH=()=>{try{return JSON.parse(localStorage.getItem('gh')||'{}')}catch(e){return{}}};
 function ghs(){const o=GH();o.u=$('ghu').value.trim();o.r=$('ghr').value.trim();if($('ght').value.trim())o.t=$('ght').value.trim();localStorage.setItem('gh',JSON.stringify(o));$('ght').value='';alert('GitHub जुड़ गया ✅')}
